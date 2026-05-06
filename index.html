@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NDAP Insight Layer</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #response {
+    margin-top: 20px;
+    text-align: left;
+    line-height: 1.6;
+}
+    
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>NDAP Insight Layer</h2>
+    <p>Select dataset:</p>
+
+<select id="dataset">
+    <option value="gst">GST Data</option>
+    <option value="wellness">Wellness Centres</option>
+    <option value="jobs">Job Roles</option>
+    <option value="wpi">Wholesale Price Index</option>
+</select>
+
+<br><br>
+
+<input type="text" id="question" placeholder="Enter your question..." />
+    <br>
+    <button onclick="askQuestion()">Ask</button>
+
+    <div id="response"></div>
+</div>
+
+<script>
+async function askQuestion() {
+    const question = document.getElementById("question").value;
+    const dataset = document.getElementById("dataset").value;
+
+    document.getElementById("response").innerHTML = "⏳ Thinking...";
+
+    const res = await fetch(
+        `http://127.0.0.1:8000/ask?question=${encodeURIComponent(question)}&dataset=${dataset}`
+    );
+
+    const data = await res.json();
+
+    if (!data.answer) {
+    document.getElementById("response").innerHTML =
+        "<b>Error:</b> " + (data.error || "Something went wrong");
+    return;
+} 
+    let formatted = data.answer
+    .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")   // bold text
+    .replace(/\n/g, "<br>")                  // line breaks
+    .replace(/(\d+\.)/g, "<br><br>$1");      // spacing before numbered points
+
+document.getElementById("response").innerHTML =
+    "<b>Answer:</b><br><br>" + formatted;
+}
+</script>
+
+</body>
+</html>
+
